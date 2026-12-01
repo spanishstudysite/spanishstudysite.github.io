@@ -512,6 +512,16 @@ put(["pret","nva"],[]);check("A new teacher's library (built-ins hidden, no star
 w.document.getElementById("rst").click();check("Restore hidden sets doesn't bring built-ins back for a new teacher",w.hid.indexOf("pret")>-1&&w.hid.indexOf("nva")>-1,JSON.stringify(w.hid));
 put(["pret"],["Preterite irregular"]);w.document.getElementById("rst").click();check("Your library can still restore built-ins",w.hid.indexOf("pret")<0,JSON.stringify(w.hid));
 w.askPin=ap0;put(hid0,un0);if(ph0==null)w.localStorage.removeItem("phide");else w.localStorage.setItem("phide",ph0);if(pu0==null)w.localStorage.removeItem("punits");else w.localStorage.setItem("punits",pu0);w.view("hub");w.hubR()}}catch(e){check("Built-in lock checks ran",false,e.message)}
+suite("Exported sets are readable");
+try{if(!w.SH_expHTML)check("Export hook exists",false);else{var L=[{name:"Holiday terms",unit:"Unit 4",items:[["la piñata","piñata"],["<b>x</b>","tag test"]]},{name:"Ser",type:"verbs",items:[["ser","to be",["soy","eres","es","somos","sois","son"],""]]},{name:"AR endings",type:"table",tables:[{t:"hablar",f:["hablo","hablas","habla","hablamos","habláis","hablan"]}]}],H=w.SH_expHTML(L),dp=new w.DOMParser().parseFromString(H,"text/html"),txt=dp.body.textContent;
+check("The file opens as a page with a title, not raw code",dp.title=="Loro study sets"&&!!dp.querySelector("h1"),dp.title);
+check("Each set is a readable table",dp.querySelectorAll("section").length==3&&dp.querySelectorAll("table").length==3);
+check("Terms and definitions show as plain words",/la piñata/.test(txt)&&/Holiday terms/.test(txt)&&/Unit: Unit 4/.test(txt));
+check("Verb forms show with their person",/nosotros/.test(txt)&&/somos/.test(txt)&&/habláis/.test(txt));
+check("Typed code in a term is shown as text, not run",!dp.querySelector("section b")&&/<b>x<\/b>/.test(txt));
+check("The page tells teachers how to bring it back into Loro",/Import sets/.test(txt));
+eq("Import reads the exported page back exactly",w.SH_impRead(H),L);
+eq("Import still reads old .json backups",w.SH_impRead(JSON.stringify(L)),L)}}catch(e){check("Export checks ran",false,e.message)}
 suite("Screens open without errors");
 var n0=w.__errs.length;try{w.view("hub");check("Library shows units",w.document.querySelectorAll("#sets [data-u]").length>0,"no unit cards");
 var c=w.document.querySelector("#sets [data-u]");c.click();check("A unit opens",!w.document.getElementById("unit").hidden);
