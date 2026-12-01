@@ -519,9 +519,7 @@ check("Each set is a readable table",dp.querySelectorAll("section").length==3&&d
 check("Terms and definitions show as plain words",/la piñata/.test(txt)&&/Holiday terms/.test(txt)&&/Unit: Unit 4/.test(txt));
 check("Verb forms show with their person",/nosotros/.test(txt)&&/somos/.test(txt)&&/habláis/.test(txt));
 check("Typed code in a term is shown as text, not run",!dp.querySelector("section b")&&/<b>x<\/b>/.test(txt));
-check("The page tells teachers how to bring it back into Loro",/Import sets/.test(txt));
-eq("Import reads the exported page back exactly",w.SH_impRead(H),L);
-eq("Import still reads old .json backups",w.SH_impRead(JSON.stringify(L)),L)}}catch(e){check("Export checks ran",false,e.message)}
+check("The menu button says Print or save my sets",/Print or save my sets/.test(w.document.getElementById("exp").textContent));check("There is no Import sets button",!w.document.getElementById("imp"))}}catch(e){check("Export checks ran",false,e.message)}
 suite("Screens open without errors");
 var n0=w.__errs.length;try{w.view("hub");check("Library shows units",w.document.querySelectorAll("#sets [data-u]").length>0,"no unit cards");
 var c=w.document.querySelector("#sets [data-u]");c.click();check("A unit opens",!w.document.getElementById("unit").hidden);
