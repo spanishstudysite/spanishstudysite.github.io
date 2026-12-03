@@ -433,6 +433,23 @@ eq("The new-set button just says \u201c+ New set\u201d",w.document.getElementByI
 if(w.SH_setST){w.SH_setST({n:"testteach",p:"x",t:1});w.view("hub");try{w.hubR()}catch(x){}var thc=w.document.querySelector(".th-card");check("The teacher home card has no \u201cTeacher workspace\u201d label or filler descriptions",!!thc&&!/Teacher workspace/.test(thc.textContent)&&!thc.querySelector("small")&&/Answer key/.test(thc.textContent),thc?thc.textContent:"no card");w.SH_setST(null);w.view("hub");try{w.hubR()}catch(x){}}
 w.view("pret");check("Instructions that help still show (Pret\u00e9rito drill)",/preterite/.test(fs.textContent));
 w.cs=null;w.view("hub")}catch(e){check("Headings check ran",false,e.message)}
+function delRun(){suite("Teachers can delete their account");var dS=cur,of=w.fetch,sent=[];
+var fin=function(){w.fetch=of;try{var o=w.document.getElementById("tdl");if(o)o.remove();w.SH_setST(null);if(w.SH_menuUI)w.SH_menuUI()}catch(x){}};
+try{if(!w.SH_tDel||!w.SH_menuUI){check("Delete account hook exists",false,"needs SH_tDel and SH_menuUI");fin();return Promise.resolve()}
+var db=w.document.getElementById("tdel");w.SH_setST({n:"koalaab3",p:"1234"});w.SH_menuUI();check("Students don't see Delete my account",db&&db.hidden);
+w.SH_tDel();check("Students can't open the delete box",!w.document.getElementById("tdl"));
+w.SH_setST({n:"Teacher Test",p:"ab12cd34",t:1});w.SH_menuUI();check("Teachers see Delete my account in the menu",db&&!db.hidden);
+db.click();var bx=w.document.getElementById("tdl");check("It asks first and warns it can't be undone",!!bx&&/can’t be undone/.test(bx.textContent));
+w.fetch=function(u,o){sent.push({u:String(u),b:o&&o.body||""});return Promise.resolve(new w.Response(sent.length<2?'{"message":"wrong passcode"}':"null",{status:sent.length<2?400:200}))};
+w.document.getElementById("tds").click();check("Nothing is deleted until the password is typed",sent.length===0&&/password/.test(w.document.getElementById("tde").textContent));
+w.document.getElementById("tdx").click();check("Cancel closes the box",!w.document.getElementById("tdl"));
+db.click();w.document.getElementById("tdp").value="wrong999";w.document.getElementById("tds").click();
+return new Promise(function(ok){setTimeout(ok,300)}).then(function(){cur=dS;
+check("A wrong password is turned down and the account stays",/isn’t right/.test(w.document.getElementById("tde").textContent)&&!!w.SH_ST(),w.document.getElementById("tde").textContent);
+w.document.getElementById("tdp").value="ab12cd34";w.document.getElementById("tds").click();return new Promise(function(ok){setTimeout(ok,300)})}).then(function(){cur=dS;
+var s1=sent[1]||{u:"",b:""},pw={};try{pw=JSON.parse(JSON.parse(s1.b).pw)}catch(x){}
+check("It asks the database to delete this teacher, checked with the password just typed",/rpc\/teacher_delete_account/.test(s1.u)&&pw.n==="Teacher Test"&&pw.p==="ab12cd34",s1.u);
+check("After deleting, the teacher is logged out and the box closes",!w.SH_ST()&&!w.document.getElementById("tdl"));fin()},function(e){cur=dS;check("Delete account ran",false,String(e));fin()})}catch(e){cur=dS;check("Delete account checks ran",false,e.message);fin();return Promise.resolve()}}
 function netRun(){suite("Slow internet doesn't break buttons");var nS=cur,of=w.fetch,ou=w.SB_unlock;
 var fin=function(){w.fetch=of;w.SB_unlock=ou;try{w.SH_setST(null);if(w.ovx)w.ovx();var o=w.document.getElementById("ov");if(o)o.hidden=true}catch(x){}};
 try{if(!w.SH_rp||!w.SH_ulFail){check("Network hooks exist",false,"needs SH_rp and SH_ulFail");fin();return Promise.resolve()}
@@ -528,7 +545,7 @@ w.view("hub")}catch(e){check("Navigation threw an error",false,e.message)}
 check("No errors while clicking around",w.__errs.length===n0,w.__errs.slice(n0).join(" | "));
 ICW.then(function(x){cur=icS;if(x.err)check("App manifest can be read",false,x.err);else{check("Manifest names the app Loro",x.m.name=="Loro"&&x.m.short_name=="Loro",x.m.name);
 check("Manifest lists 192px and 512px icons",x.src.indexOf("192x192")>=0&&x.src.indexOf("512x512")>=0,x.src.join(", "));
-x.sz.forEach(function(r){check(r[0]+" loads at the right size",r[1]==({"apple-touch-icon.png":180,"icon-192.png":192,"icon-512.png":512})[r[0]],r[1]?r[1]+"px":"missing")})}return wkRun()}).then(syncRun).then(netRun).then(draw)}
+x.sz.forEach(function(r){check(r[0]+" loads at the right size",r[1]==({"apple-touch-icon.png":180,"icon-192.png":192,"icon-512.png":512})[r[0]],r[1]?r[1]+"px":"missing")})}return wkRun()}).then(syncRun).then(netRun).then(delRun).then(draw)}
 function go(){document.getElementById("st").textContent="Running…";document.getElementById("st").className="big";document.getElementById("out").innerHTML="";[].forEach.call(document.querySelectorAll("iframe"),function(f){f.remove()});
 load().then(run).catch(function(e){R=[];suite("Setup");check("Test page could start",false,e.message);draw()})}
 document.getElementById("re").onclick=go;go();
