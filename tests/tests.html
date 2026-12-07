@@ -537,6 +537,34 @@ check("Terms and definitions show as plain words",/la piñata/.test(txt)&&/Holid
 check("Verb forms show with their person",/nosotros/.test(txt)&&/somos/.test(txt)&&/habláis/.test(txt));
 check("Typed code in a term is shown as text, not run",!dp.querySelector("section b")&&/<b>x<\/b>/.test(txt));
 check("The menu button says Print or save my sets",/Print or save my sets/.test(w.document.getElementById("exp").textContent));check("There is no Import sets button",!w.document.getElementById("imp"))}}catch(e){check("Export checks ran",false,e.message)}
+suite("Phrase sets: times, dates and your own topics");
+try{if(!w.SH_ph)check("Phrase set hooks exist",false);else{var PH=w.SH_ph,ok=function(t,a){return w.SH_ansOK(t,a,1)};
+eq("Numbers in Spanish",[0,15,16,21,22,47,100,115,500,999,1000].map(PH.nEs).join(", "),"cero, quince, dieciséis, veintiuno, veintidós, cuarenta y siete, cien, ciento quince, quinientos, novecientos noventa y nueve, mil");
+var t=PH.time(2,21,1);eq("2:21 in the past asks in English",t[0],"It was 2:21");check("eran las dos y veintiuno is right",ok("Eran las dos y veintiuno",t[1]),t[1]);check("son las dos y veintiuno is wrong for the past",!ok("son las dos y veintiuno",t[1]));
+check("1:05 uses es la una",ok("es la una y cinco",PH.time(1,5,0)[1])&&!ok("son las una y cinco",PH.time(1,5,0)[1]),PH.time(1,5,0)[1]);
+t=PH.time(3,45,0)[1];check("3:45 takes menos cuarto or y cuarenta y cinco",ok("son las cuatro menos cuarto",t)&&ok("son las tres y cuarenta y cinco",t),t);
+t=PH.time(12,50,1)[1];check("12:50 rolls over to era la una menos diez",ok("era la una menos diez",t),t);
+check("Half past and o'clock",ok("son las seis y media",PH.time(6,30,0)[1])&&ok("son las siete",PH.time(7,0,0)[1])&&ok("son las siete en punto",PH.time(7,0,0)[1]));
+var d=PH.date(7,10,1);eq("August 10th in the past asks in English",d[0],"It was August 10th");check("era el 10 / el diez de agosto are both right",ok("era el 10 de agosto",d[1])&&ok("era el diez de agosto",d[1]),d[1]);
+check("The 1st is el primero",ok("es el primero de enero",PH.date(0,1,0)[1]),PH.date(0,1,0)[1]);eq("English ordinals",[PH.date(0,2,0)[0],PH.date(0,11,0)[0],PH.date(0,22,0)[0]].join("|"),"It's January 2nd|It's January 11th|It's January 22nd");
+var c={name:"x",type:"phrase",topics:["time","date"],tense:"past",own:[["la manzana","the apple"]]},it=PH.items(c);
+eq("A round has 6 of each topic plus your own rows",it.length,13);check("Past tense uses era/eran",it.slice(0,12).every(function(x){return /^eran? /.test(x[1])}),JSON.stringify(it.slice(0,3)));
+check("Your own rows ask the English and want the Spanish",it.some(function(x){return x[0]=="the apple"&&x[1]=="la manzana"}));
+c.tense="now";check("Present tense uses es/son",PH.items(c).slice(0,12).every(function(x){return /^(es|son) /.test(x[1])}));
+var wx=PH.items({type:"phrase",topics:["wx"],tense:"past"});check("Weather switches to the past (hacía, llovía…)",wx.length==6&&wx.every(function(x){return /^It was /.test(x[0])&&/^(hacía|llovía|nevaba|estaba)/.test(x[1])}),JSON.stringify(wx[0]));
+check("Each round makes new questions",JSON.stringify(PH.items(c))!==JSON.stringify(PH.items(c)));
+var nn=PH.items({type:"phrase",topics:["num"]});check("Numbers ask digits and want words",nn.every(function(x){return x[1]===PH.nEs(+x[0])}),JSON.stringify(nn[0]));
+var ap5=w.askPin,n5=w.CS.length;w.askPin=function(cb){cb()};w.createMenu();var k5=w.document.getElementById("k5");check("New set offers Phrase set",!!k5&&/Phrase set/.test(k5.textContent));
+k5.click();check("The Phrase set editor opens",!!w.document.getElementById("drs"));w.document.getElementById("drs").click();check("Saving with no name asks for one",/name/.test(w.document.getElementById("se").textContent)&&w.CS.length==n5);
+w.document.getElementById("sn").value="Phrase test set";w.document.getElementById("dro").value="la manzana = the apple";[].forEach.call(w.document.querySelectorAll("#cm [data-k]"),function(x){x.checked=false});w.document.querySelector('#cm [data-tn="past"]').click();w.document.querySelector('#cm [data-k="wx"]').checked=true;w.document.getElementById("drs").click();
+var ps=w.CS[w.CS.length-1];check("The set saves as a phrase set",w.CS.length==n5+1&&ps.type=="phrase"&&ps.tense=="past"&&ps.topics.join()=="wx"&&ps.own[0][0]=="la manzana",JSON.stringify(ps&&{t:ps.type,tn:ps.tense,tp:ps.topics}));
+check("Practice opens with a New round button",!!w.document.getElementById("phnr"));var b5=JSON.stringify(ps.items);w.document.getElementById("phnr").click();check("New round makes fresh questions",JSON.stringify(ps.items)!==b5&&ps.items.length==7);
+check("Assignments can practice it",w.SH_runOK(ps));w.SH_openSet("Phrase test set");check("Opening it from a unit or assignment works",!w.document.getElementById("cset").hidden&&!!w.document.getElementById("phnr")&&ps.items.length==7);
+var card=w.setCard({i:w.CS.length-1});check("Its card says what's inside",/💬/.test(card)&&/Weather/.test(card)&&/new every round/.test(card),card.replace(/<[^>]+>/g," "));
+check("The content checker doesn't call a topic-only set empty",!(w.SH_lintAll?w.SH_lintAll():[]).some(function(x){return x.set=="Phrase test set"}));
+check("Print or save lists your rows and the made-up topics",/Made-up questions: Weather/.test(w.SH_expHTML([ps]))&&/la manzana/.test(w.SH_expHTML([ps])));
+w.editSet(w.CS.length-1);check("Edit opens the Phrase set editor with your rows",w.document.getElementById("dro")&&/la manzana = the apple/.test(w.document.getElementById("dro").value)&&w.document.querySelector('#cm [data-k="wx"]').checked);
+w.CS.splice(w.CS.indexOf(ps),1);w.saveS();w.askPin=ap5;w.cs=null;w.view("hub")}}catch(e){check("Phrase set checks ran",false,e.message)}
 suite("Screens open without errors");
 var n0=w.__errs.length;try{w.view("hub");check("Library shows units",w.document.querySelectorAll("#sets [data-u]").length>0,"no unit cards");
 var c=w.document.querySelector("#sets [data-u]");c.click();check("A unit opens",!w.document.getElementById("unit").hidden);
