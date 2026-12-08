@@ -1,3 +1,5 @@
+-- ⚠️ Don't run this file again: it replaces teacher_class with an old version that can't save class initials.
+-- If it was run again, run fix-class-initials.sql afterwards.
 -- Share sets between teachers with a share code, and remove co-teaching.
 -- Run once in the Supabase SQL Editor (safe to run again).
 create table if not exists set_shares (

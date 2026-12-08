@@ -1,3 +1,5 @@
+-- ⚠️ Don't run this file again: it replaces teacher_class with an old version that can't save class initials.
+-- If it was run again, run fix-class-initials.sql afterwards.
 -- Separate library per teacher. Run once in the Supabase SQL Editor (safe to run again).
 -- Your current sets, classes and assignments move into the first teacher account's library.
 

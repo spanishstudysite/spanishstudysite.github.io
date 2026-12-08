@@ -482,7 +482,8 @@ var pn=d.querySelector('.tp-pane[data-p="wk"]');
 check("Weak spots opens inside the dashboard like the other tabs",!!pn&&!pn.hidden&&!!d.querySelector("#key .tp-tabs"),pn?"pane hidden":"no pane");
 check("The Weak spots tab is underlined",!!d.querySelector('.tp-tab[data-t="wk"].on'));
 check("Other tabs' panes are hidden while on Weak spots",!d.querySelector('.tp-pane[data-p="as"]')||d.querySelector('.tp-pane[data-p="as"]').hidden);
-check("The class picker is right there on the tab",!!d.querySelector('.tp-pane[data-p="wk"] #twc'));
+check("The class picker is right there on the tab",!!d.querySelector('.tp-pane[data-p="wk"] #twc'));var tgo=d.getElementById("tgold");check("If the database can't save class initials, the dashboard says how to fix it",!!tgo&&/fix-class-initials\.sql/.test(tgo.textContent),tgo?tgo.textContent:"no note");
+var te="";try{w.SH_tagOK(null)}catch(x){te=x.message}check("Saving initials on the old database is an error, not a quiet \"Saved\"",te=="old tags",te);eq("A real save passes through",w.SH_tagOK("ek3"),"ek3");
 check("No separate page with a back button",!d.getElementById("twback")&&!d.getElementById("twopen"));
 var gt=d.querySelector('.tp-tab[data-t="gb"]');if(gt)gt.click();check("Switching back to another tab hides Weak spots",!!pn&&pn.hidden);
 w._tTab="as"}catch(e){check("Weak spots tab checks ran",false,e.message)}fin()},400)}catch(e){check("Weak spots tab checks ran",false,e.message);fin()}});})}

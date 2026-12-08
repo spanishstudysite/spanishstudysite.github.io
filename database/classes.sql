@@ -1,3 +1,5 @@
+-- ⚠️ Don't run this file again: it replaces teacher_class with an old version that can't save class initials.
+-- If it was run again, run fix-class-initials.sql afterwards.
 -- Classes: run once in the Supabase SQL Editor (safe to run again).
 create table if not exists classes (
   id serial primary key,
