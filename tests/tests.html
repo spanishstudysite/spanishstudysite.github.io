@@ -566,6 +566,16 @@ check("The content checker doesn't call a topic-only set empty",!(w.SH_lintAll?w
 check("Print or save lists your rows and the made-up topics",/Made-up questions: Weather/.test(w.SH_expHTML([ps]))&&/la manzana/.test(w.SH_expHTML([ps])));
 w.editSet(w.CS.length-1);check("Edit opens the Phrase set editor with your rows",w.document.getElementById("dro")&&/la manzana = the apple/.test(w.document.getElementById("dro").value)&&w.document.querySelector('#cm [data-k="wx"]').checked);
 w.CS.splice(w.CS.indexOf(ps),1);w.saveS();w.askPin=ap5;w.cs=null;w.view("hub")}}catch(e){check("Phrase set checks ran",false,e.message)}
+suite("Fill table shows right and wrong boxes and a score");
+try{var oc7=w.cs;w.cs={name:"Fill test",type:"table",tables:[{t:"ser – presente",f:["soy","eres","es","somos","sois","son"]}]};w.view("cset");w.tFill();
+var fi=w.document.querySelectorAll("#cm .tc"),fv=["soy","eres","es","somos","sois","sun"];eq("All 6 boxes show",fi.length,6);check("No score before checking",w.document.getElementById("tsc").hidden);
+[].forEach.call(fi,function(x,i){x.value=fv[i]});w.document.getElementById("tb").click();var fr=[].map.call(fi,function(x){return x.parentNode.className}).join("|");
+eq("Right boxes are marked right and the wrong one wrong",fr,"row r|row r|row r|row r|row r|row w");
+var fg=w.getComputedStyle(fi[0]),fb=w.getComputedStyle(fi[5]);check("Right and wrong boxes get the same thick outline",fg.borderTopWidth=="2px"&&fb.borderTopWidth=="2px",fg.borderTopWidth+" / "+fb.borderTopWidth);
+var fs=w.document.getElementById("tsc");check("The score shows at the top",!fs.hidden&&fs.textContent=="5/6"&&fs.compareDocumentPosition(fi[0])&4,fs.textContent);
+w.tFill();fi=w.document.querySelectorAll("#cm .tc");[].forEach.call(fi,function(x,i){x.value=["soy","eres","es","somos","sois","son"][i]});w.document.getElementById("tb").click();fs=w.document.getElementById("tsc");check("All right scores 6/6",fs.textContent=="6/6"&&/\br\b/.test(fs.className),fs.textContent+" "+fs.className);
+w.tFill();w.document.getElementById("tb").click();fs=w.document.getElementById("tsc");check("Nothing right scores 0/6",fs.textContent=="0/6"&&/\bw\b/.test(fs.className),fs.textContent);
+w.cs=oc7;w.view("hub")}catch(e){check("Fill table checks ran",false,e.message)}
 suite("Screens open without errors");
 var n0=w.__errs.length;try{w.view("hub");check("Library shows units",w.document.querySelectorAll("#sets [data-u]").length>0,"no unit cards");
 var c=w.document.querySelector("#sets [data-u]");c.click();check("A unit opens",!w.document.getElementById("unit").hidden);
