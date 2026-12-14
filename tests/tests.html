@@ -576,6 +576,11 @@ var fs=w.document.getElementById("tsc");check("The score shows at the top",!fs.h
 w.tFill();fi=w.document.querySelectorAll("#cm .tc");[].forEach.call(fi,function(x,i){x.value=["soy","eres","es","somos","sois","son"][i]});w.document.getElementById("tb").click();fs=w.document.getElementById("tsc");check("All right scores 6/6",fs.textContent=="6/6"&&/\br\b/.test(fs.className),fs.textContent+" "+fs.className);
 w.tFill();w.document.getElementById("tb").click();fs=w.document.getElementById("tsc");check("Nothing right scores 0/6",fs.textContent=="0/6"&&/\bw\b/.test(fs.className),fs.textContent);
 w.cs=oc7;w.view("hub")}catch(e){check("Fill table checks ran",false,e.message)}
+suite("Verb chart has no swipe hint");
+try{var oc8=w.cs;w.cs={name:"Swipe test",type:"verbs",tense:"Imperfect",items:[["abrir","to open",["abría","abrías","abría","abríamos","abríais","abrían"],""]]};w.view("cset");
+var rm=w.SH_MODES.verbs.filter(function(m){return m[0]=="rules"})[0];rm[2]();var vc=w.document.getElementById("cm").textContent;
+check("The chart shows Your verbs",/Your verbs/.test(vc)&&/abríamos/.test(vc));check("No 'Swipe sideways' hint above it",!/Swipe sideways/i.test(vc));
+w.cs=oc8;w.view("hub")}catch(e){check("Verb chart checks ran",false,e.message)}
 suite("Screens open without errors");
 var n0=w.__errs.length;try{w.view("hub");check("Library shows units",w.document.querySelectorAll("#sets [data-u]").length>0,"no unit cards");
 var c=w.document.querySelector("#sets [data-u]");c.click();check("A unit opens",!w.document.getElementById("unit").hidden);
